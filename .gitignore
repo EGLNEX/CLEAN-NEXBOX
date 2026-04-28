@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Output
+data/raw/
+data/media/
+data/transcripts/
+data/reports/
+
+# Local config overrides
+targets.yaml
+.env
+
+# Playwright
+playwright-state/
+.browser-state.json

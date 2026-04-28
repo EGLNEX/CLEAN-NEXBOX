@@ -1,0 +1,42 @@
+# Liste des annonceurs à scraper sur la Meta Ads Library.
+# Chaque cible peut être ciblée par mot-clé OU par page_id (le page_id est plus fiable).
+# country = code ISO ("FR", "US", "ALL"). Mets "ALL" si l'annonceur diffuse hors FR.
+# active_status = "all" | "active" | "inactive".
+
+defaults:
+  country: FR
+  active_status: all
+  ad_type: all
+  # Limite de scrolls par cible (sécurité). 0 = pas de limite.
+  max_scrolls: 50
+  # Pause entre 2 scrolls (s)
+  scroll_delay: 1.5
+
+targets:
+  - slug: corentin-cailleau
+    label: "Corentin Cailleau"
+    # Le page_id ci-dessous a été repéré via Google, à valider à la 1ère exécution.
+    # Si vide, le scraper utilise `query`.
+    page_id: "61573893356006"
+    query: "Corentin Cailleau"
+    notes: "Founder Play For Free / CAILLEAU EDUCATION. YouTube @CorentinCailleau."
+
+  - slug: theo-le-copywriter
+    label: "Théo le copywriter (Théo Rossi)"
+    page_id: ""
+    query: "Théo Rossi"
+    notes: "CEO L'Académie™. Spécialisé hooks et VSL. Si pas de hits, essayer query='L'Académie copywriting'."
+
+  - slug: copycamp
+    label: "Copycamp"
+    page_id: ""
+    query: "Copycamp"
+    notes: "Si pas de hits, essayer query='copy camp formation' ou ajouter le page_id manuellement après inspection."
+
+  # Bonus: découverte par mot-clé générique. Désactive avec enabled: false si trop de bruit.
+  - slug: copywriters-fr-discover
+    label: "Découverte copywriters FR"
+    enabled: false
+    page_id: ""
+    query: "formation copywriting"
+    notes: "Élargit la recherche. Beaucoup de bruit attendu."
