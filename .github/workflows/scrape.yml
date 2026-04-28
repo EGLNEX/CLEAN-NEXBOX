@@ -1,0 +1,120 @@
+name: Scrape Ads Library
+
+# Cette pipeline lance le scraper sur l'infra GitHub Actions (qui a un acces
+# reseau ouvert vers facebook.com), puis commit les resultats dans la branche
+# `data` du repo. Aucune execution locale necessaire cote utilisateur.
+#
+# Declencheurs :
+#   - workflow_dispatch : lancement manuel via l'onglet Actions
+#   - schedule          : 1x par semaine (lundi 06:00 UTC)
+on:
+  workflow_dispatch:
+    inputs:
+      whisper_model:
+        description: "Taille du modele Whisper"
+        required: false
+        default: "small"
+        type: choice
+        options: [tiny, base, small, medium]
+      skip_transcribe:
+        description: "Sauter la transcription (plus rapide)"
+        required: false
+        default: false
+        type: boolean
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ads-scraper
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350  # GH Actions cap = 6h
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install ads-scraper
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Install Chromium for Playwright
+        run: python -m playwright install --with-deps chromium
+
+      - name: Install ffmpeg (faster-whisper decoder)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Use targets.example.yaml as targets.yaml
+        run: cp targets.example.yaml targets.yaml
+
+      - name: Scrape + download
+        run: |
+          ads-scraper -v scrape
+          ads-scraper -v download
+
+      - name: Transcribe
+        if: ${{ inputs.skip_transcribe != true }}
+        run: ads-scraper -v transcribe --model "${{ inputs.whisper_model || 'small' }}"
+
+      - name: Render Markdown reports
+        run: ads-scraper -v report
+
+      - name: Summarise output
+        run: |
+          echo "### Ads scraped" >> $GITHUB_STEP_SUMMARY
+          for f in data/raw/*/ads.jsonl; do
+            slug=$(basename $(dirname "$f"))
+            n=$(wc -l < "$f")
+            echo "- **$slug** : $n ads" >> $GITHUB_STEP_SUMMARY
+          done
+
+      - name: Upload data as artifact (always)
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ads-data
+          path: |
+            data/raw
+            data/transcripts
+            data/reports
+          retention-days: 30
+
+      - name: Push results to `data` branch
+        if: success()
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Branche orpheline `data` qui ne contient que /data
+          git fetch origin data || true
+          if git show-ref --verify --quiet refs/remotes/origin/data; then
+            git checkout -B data origin/data
+          else
+            git checkout --orphan data
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+
+          # Garde uniquement les rapports + transcripts + jsonl (pas les videos/images, trop lourds)
+          rm -rf raw transcripts reports
+          mkdir -p raw transcripts reports
+          cp -r data/raw/*       raw/        2>/dev/null || true
+          cp -r data/transcripts/* transcripts/ 2>/dev/null || true
+          cp -r data/reports/*   reports/    2>/dev/null || true
+
+          git add raw transcripts reports
+          ts=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          git commit -m "Scrape run @ $ts" || echo "no changes"
+          git push origin data

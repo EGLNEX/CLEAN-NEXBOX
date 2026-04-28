@@ -24,7 +24,35 @@ L'API Meta Ad Library officielle ne donne accès qu'aux **ads politiques/sociale
 
 ---
 
-## Setup (5 min)
+## Mode autonome — GitHub Actions (recommandé)
+
+Le scraper est livré avec un workflow GH Actions (`.github/workflows/scrape.yml`) qui tourne sur l'infra GitHub (réseau ouvert, FB joignable). Une fois activé, il :
+
+1. Tourne **manuellement** depuis l'onglet *Actions* (`Run workflow`) ou **automatiquement** chaque lundi 6h UTC.
+2. Exécute `scrape → download → transcribe → report` sur les cibles de `targets.example.yaml`.
+3. **Commit les résultats** dans une branche orpheline `data` du repo (rapports + transcripts + JSONL — pas les médias bruts, trop lourds).
+4. Garde aussi le `data/` complet en **artifact** pendant 30 jours (téléchargeable depuis l'onglet Run).
+
+Pour activer :
+
+```bash
+# 1. Le workflow est déjà dans le repo. Il suffit que les Actions soient activées
+#    sur le repo (Settings → Actions → "Allow all actions").
+# 2. Lance la première fois manuellement :
+#    Onglet Actions → "Scrape Ads Library" → Run workflow → choisir `whisper_model`.
+# 3. Récupère ensuite les rapports :
+git fetch origin data
+git checkout data
+ls reports/
+```
+
+Le workflow accepte deux inputs :
+- `whisper_model` : `tiny` / `base` / `small` (défaut) / `medium`
+- `skip_transcribe` : bool, sauter la transcription pour un run rapide texte-seulement
+
+---
+
+## Setup local (alternatif)
 
 ```bash
 git clone https://github.com/eglnex/clean-nexbox.git
@@ -144,3 +172,9 @@ pytest tests/ -q
 ```
 
 5 tests couvrent les variations de forme (snake_case, camelCase, payloads imbriqués, carousels, noise).
+
+---
+
+## research/ — intel indirect collecté par Claude
+
+Comme l'environnement Claude où le projet a été développé bloque `facebook.com` au niveau réseau, j'ai utilisé Google Search pour rassembler tout ce qui est **publié par les copywriters cibles en dehors de FB Ads** (LinkedIn, sites perso, témoignages publics, podcasts). C'est dans `research/`. Chaque datapoint cite sa source — pas d'invention. Ça sert de point de départ avant que le workflow scraper donne les vrais transcripts d'ads.

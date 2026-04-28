@@ -22,16 +22,24 @@ targets:
     notes: "Founder Play For Free / CAILLEAU EDUCATION. YouTube @CorentinCailleau."
 
   - slug: theo-le-copywriter
-    label: "Théo le copywriter (Théo Rossi)"
-    page_id: ""
-    query: "Théo Rossi"
-    notes: "CEO L'Académie™. Spécialisé hooks et VSL. Si pas de hits, essayer query='L'Académie copywriting'."
+    label: "Théo Rossi — Le Copywriter™"
+    # Page FB : "Théo Rossi - Le Copywriter" (vu via Google).
+    page_id: "100043551143427"
+    query: "Théo Rossi Le Copywriter"
+    notes: "CEO L'Académie™ (academiecopywriting.fr). Spécialisé hooks/VSL FR."
 
   - slug: copycamp
-    label: "Copycamp"
+    label: "CopyCamp (Copy House)"
     page_id: ""
-    query: "Copycamp"
-    notes: "Si pas de hits, essayer query='copy camp formation' ou ajouter le page_id manuellement après inspection."
+    query: "CopyCamp"
+    notes: "Filiale de Copy House. Formation pratique copywriting FR. Si pas de hits, essayer query='Copy House' ou query='copyhouse mastermind'."
+
+  - slug: copy-house
+    label: "Copy House"
+    enabled: false   # active si tu veux capter aussi la maison-mère
+    page_id: ""
+    query: "Copy House"
+    notes: "Maison-mère de CopyCamp."
 
   # Bonus: découverte par mot-clé générique. Désactive avec enabled: false si trop de bruit.
   - slug: copywriters-fr-discover
